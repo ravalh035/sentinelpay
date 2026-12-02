@@ -1,0 +1,60 @@
+spring:
+  application:
+    name: sentinelpay
+  datasource:
+    url: jdbc:h2:mem:sentinelpay;DB_CLOSE_DELAY=-1;MODE=PostgreSQL
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate          # schema owned by Flyway, never by Hibernate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  h2:
+    console:
+      enabled: true               # http://localhost:8080/h2-console (dev only)
+
+server:
+  port: 8080
+  error:
+    include-message: always
+
+# Application-specific configuration (bound in AppProperties)
+sentinelpay:
+  security:
+    jwt:
+      # Base64 256-bit secret. Override in production via SENTINELPAY_SECURITY_JWT_SECRET.
+      secret: "c2VudGluZWxwYXktZGV2LXNlY3JldC1rZXktY2hhbmdlLW1lLWluLXByb2Q="
+      expiration-minutes: 60
+  fraud:
+    review-threshold: 50          # risk score >= this -> REVIEW
+    decline-threshold: 80         # risk score >= this -> DECLINE
+    velocity:
+      window-minutes: 10
+      max-transactions: 5
+    amount:
+      high-value: 150000.00       # single-transaction soft cap (minor-unit currency)
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  level:
+    com.sentinelpay: INFO
+    org.flywaydb: INFO

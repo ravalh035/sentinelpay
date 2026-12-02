@@ -1,0 +1,12 @@
+# Activate with: --spring.profiles.active=postgres  (used by docker-compose)
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/sentinelpay}
+    username: ${SPRING_DATASOURCE_USERNAME:sentinelpay}
+    password: ${SPRING_DATASOURCE_PASSWORD:sentinelpay}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+  h2:
+    console:
+      enabled: false

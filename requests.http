@@ -1,0 +1,47 @@
+### SentinelPay — example requests (IntelliJ HTTP client / VS Code REST Client)
+@base = http://localhost:8080
+
+### 1. Log in as the seeded demo user
+# @name login
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "user@sentinelpay.dev", "password": "user12345" }
+
+> {% client.global.set("token", response.body.token); %}
+
+### 2. A clean domestic transaction -> APPROVE
+POST {{base}}/api/transactions
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "accountNumber": "ACCT1000000001", "amount": 750.00,
+  "originCountry": "IN", "merchantId": "MERCH-GROCERY", "merchantCategory": "grocery" }
+
+### 3. Blacklisted merchant, abroad, high value -> DECLINE (raises a fraud alert)
+POST {{base}}/api/transactions
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "accountNumber": "ACCT1000000002", "amount": 250000.00,
+  "originCountry": "RU", "merchantId": "MERCH-DARKBAZAAR", "merchantCategory": "gambling" }
+
+### 4. Log in as an analyst to review alerts
+# @name analystLogin
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "analyst@sentinelpay.dev", "password": "analyst12345" }
+
+> {% client.global.set("analystToken", response.body.token); %}
+
+### 5. List open fraud alerts (ANALYST/ADMIN only)
+GET {{base}}/api/fraud-alerts
+Authorization: Bearer {{analystToken}}
+
+### 6. Resolve alert #1 as confirmed fraud
+PATCH {{base}}/api/fraud-alerts/1/review
+Content-Type: application/json
+Authorization: Bearer {{analystToken}}
+
+{ "resolution": "CONFIRMED_FRAUD", "note": "Card reported stolen" }
