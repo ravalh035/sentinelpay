@@ -69,8 +69,10 @@ Spring Security + **JWT** (jjwt) · **Flyway** migrations · H2 (dev) / PostgreS
 
 ### Locally (H2, no setup)
 
+Uses the bundled Maven wrapper, so you only need a JDK 17+ installed — no local Maven:
+
 ```bash
-mvn spring-boot:run
+./mvnw spring-boot:run        # Windows: .\mvnw spring-boot:run
 ```
 
 - API: `http://localhost:8080`
@@ -155,7 +157,7 @@ src/test/java/...                   # unit + integration tests
 ## Testing
 
 ```bash
-mvn test
+./mvnw test                   # Windows: .\mvnw test
 ```
 
 - **Unit tests** for the rule engine and individual rules (pure, no Spring).
